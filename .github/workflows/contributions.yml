@@ -1,1 +1,37 @@
 
+name: Pink Contribution Graph
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create assets folder
+        run: mkdir -p assets
+
+      - uses: sidebandstudio/GitHub-Reskin@v1
+        with:
+          output: assets/contributions.svg
+          color: "#E8A1C4"
+          background: "#FFF7FA"
+          text: "#A66D89"
+
+      - name: Commit if changed
+        run: |
+          git add assets/contributions.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update pink contribution graph [skip ci]"
+          git pull --rebase
+          git push
